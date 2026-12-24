@@ -334,6 +334,7 @@
             <option value="직장">직장</option>
             <option value="지인" selected>지인</option>
             <option value="동호회">동호회</option>
+            <option value="기타">기타</option>
           </select>
         </div>
         <div class="field">
@@ -346,6 +347,14 @@
             <option value="기타">기타</option>
           </select>
         </div>
+      </div>
+      <div class="field" id="g-rel-custom-field" hidden>
+        <label for="g-rel-custom">기타 관계 직접 입력 <span class="opt">비우면 기타로 저장</span></label>
+        <input class="plain-input" id="g-rel-custom" type="text" maxlength="16" placeholder="예: 거래처, 이웃" autocomplete="off">
+      </div>
+      <div class="field" id="g-event-custom-field" hidden>
+        <label for="g-event-custom">기타 행사 직접 입력 <span class="opt">비우면 기타로 저장</span></label>
+        <input class="plain-input" id="g-event-custom" type="text" maxlength="16" placeholder="예: 집들이, 개업, 승진" autocomplete="off">
       </div>
       <div class="field">
         <label for="g-amount">금액</label>
@@ -415,7 +424,7 @@
       <details class="faq-item">
         <summary><span><span class="q-mark">Q</span>관계별·행사별 통계는 어떻게 계산되나요?</span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
         <div class="faq-a">
-          <p>관계(가족·친지·직장·지인·동호회)별로 받은 금액과 보낸 금액을 각각 합산하고, 행사(결혼·장례·돌·칠순·기타)별로도 같은 방식으로 합산해 막대로 보여 줘요.</p>
+          <p>관계(가족·친지·직장·지인·동호회·기타)별로 받은 금액과 보낸 금액을 각각 합산하고, 행사(결혼·장례·돌·칠순·기타)별로도 같은 방식으로 합산해 막대로 보여 줘요. 관계나 행사에서 <b>기타</b>를 고르면 이름을 직접 입력할 수 있고, 입력한 이름 그대로 목록과 통계에 반영돼요.</p>
           <p>각 칸의 막대는 전체 항목 중 합계가 가장 큰 분류를 기준으로 길이를 맞춘 거예요. 상단 구분 필터나 검색으로 좁혀 보면 그 결과에 맞춰 통계와 요약도 함께 바뀌어요.</p>
         </div>
       </details>
@@ -494,7 +503,7 @@
     return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
 
-  var RELS = ['가족', '친지', '직장', '지인', '동호회'];
+  var RELS = ['가족', '친지', '직장', '지인', '동호회', '기타'];
   var EVENTS = ['결혼', '장례', '돌', '칠순', '기타'];
 
   var state = { dir: 'send', filter: 'all', query: '' };
@@ -571,57 +580,28 @@
     }
   }
 
-  function renderStatGroup(containerId, keys, evs){
+  function renderStatGroup(containerId, baseKeys, field, evs, label){
     var box = $(containerId);
-    var data = {};
-    keys.forEach(function(k){ data[k] = { recv: 0, send: 0, recvN: 0, sendN: 0 }; });
+    var keys = baseKeys.slice();
     evs.forEach(function(r){
-      var k = keys.indexOf(r.rel) >= 0 && containerId === 'stats-rel' ? r.rel : (containerId === 'stats-event' ? r.event : null);
-      if (!k || !data[k]) return;
-      if (r.dir === 'receive') { data[k].recv += r.amount; data[k].recvN++; }
-      else { data[k].send += r.amount; data[k].sendN++; }
+      var v = r[field];
+      if (typeof v === 'string' && v && keys.indexOf(v) === -1) keys.push(v);
+    });
+    var data = {};
+    keys.forEach(function(k){ data[k] = { recv: 0, send: 0 }; });
+    evs.forEach(function(r){
+      var k = r[field];
+      if (typeof k !== 'string' || !data[k]) return;
+      if (r.dir === 'receive') data[k].recv += r.amount;
+      else data[k].send += r.amount;
     });
     var maxTotal = 0;
     keys.forEach(function(k){ maxTotal = Math.max(maxTotal, data[k].recv + data[k].send); });
     if (maxTotal <= 0) {
-      box.innerHTML = '<div class="stat-empty">기록을 추가하면 ' + (containerId === 'stats-rel' ? '관계별' : '행사별') + ' 통계가 보여요.</div>';
+      box.innerHTML = '<div class="stat-empty">기록을 추가하면 ' + label + ' 통계가 보여요.</div>';
       return;
     }
     box.innerHTML = keys.map(function(k){
-      var d = data[k];
-      var total = d.recv + d.send;
-      var rw = d.recv / maxTotal * 100;
-      var sw = d.send / maxTotal * 100;
-      return '<div class="stat-row">' +
-        '<div class="stat-row-head"><span class="sr-name">' + esc(k) + '</span>' +
-        '<span class="sr-val">받은 <b>' + fmtInt(d.recv) + '</b> · 보낸 <b>' + fmtInt(d.send) + '</b>' + (total ? '' : '') + '</span></div>' +
-        '<div class="sr-track" aria-label="' + esc(k) + ' 받은 ' + fmtWon(d.recv) + ', 보낸 ' + fmtWon(d.send) + '">' +
-          (d.recv > 0 ? '<span class="sr-fill recv" style="width:' + rw.toFixed(2) + '%"></span>' : '') +
-          (d.send > 0 ? '<span class="sr-fill send" style="width:' + sw.toFixed(2) + '%"></span>' : '') +
-        '</div>' +
-      '</div>';
-    }).join('');
-  }
-
-  function renderStats(evs){
-    renderStatGroup('stats-rel', RELS, evs);
-    var evKeys = EVENTS.slice();
-    // 행사별 통계는 행사 이름 기준
-    var box = $('stats-event');
-    var data = {};
-    evKeys.forEach(function(k){ data[k] = { recv: 0, send: 0 }; });
-    evs.forEach(function(r){
-      var k = evKeys.indexOf(r.event) >= 0 ? r.event : '기타';
-      if (!data[k]) return;
-      if (r.dir === 'receive') data[k].recv += r.amount; else data[k].send += r.amount;
-    });
-    var maxTotal = 0;
-    evKeys.forEach(function(k){ maxTotal = Math.max(maxTotal, data[k].recv + data[k].send); });
-    if (maxTotal <= 0) {
-      box.innerHTML = '<div class="stat-empty">기록을 추가하면 행사별 통계가 보여요.</div>';
-      return;
-    }
-    box.innerHTML = evKeys.map(function(k){
       var d = data[k];
       var rw = d.recv / maxTotal * 100;
       var sw = d.send / maxTotal * 100;
@@ -634,6 +614,11 @@
         '</div>' +
       '</div>';
     }).join('');
+  }
+
+  function renderStats(evs){
+    renderStatGroup('stats-rel', RELS, 'rel', evs, '관계별');
+    renderStatGroup('stats-event', EVENTS, 'event', evs, '행사별');
   }
 
   /* ============================================================
@@ -688,11 +673,22 @@
   }
   bindAmountFormat($('g-amount'));
 
+  function syncCustomFields(){
+    var relEtc = $('g-rel').value === '기타';
+    var evEtc = $('g-event').value === '기타';
+    $('g-rel-custom-field').hidden = !relEtc;
+    $('g-event-custom-field').hidden = !evEtc;
+    if (!relEtc) $('g-rel-custom').value = '';
+    if (!evEtc) $('g-event-custom').value = '';
+  }
+
   function addRecord(){
     var date = $('g-date').value;
     var name = $('g-name').value.trim();
-    var rel = $('g-rel').value;
-    var ev = $('g-event').value;
+    var relSel = $('g-rel').value;
+    var rel = relSel === '기타' ? ($('g-rel-custom').value.trim().slice(0, 16) || '기타') : relSel;
+    var evSel = $('g-event').value;
+    var ev = evSel === '기타' ? ($('g-event-custom').value.trim().slice(0, 16) || '기타') : evSel;
     var amount = readInt('g-amount');
     var memo = $('g-memo').value.trim();
     var msg = $('g-msg');
@@ -708,6 +704,8 @@
     $('g-name').value = '';
     $('g-amount').value = '';
     $('g-memo').value = '';
+    $('g-rel-custom').value = '';
+    $('g-event-custom').value = '';
     renderAll();
   }
 
@@ -720,6 +718,15 @@
     Array.prototype.forEach.call($('g-dir').querySelectorAll('.seg-btn'), function(b){
       b.classList.toggle('is-active', b === btn);
     });
+  });
+
+  $('g-rel').addEventListener('change', function(){
+    syncCustomFields();
+    if ($('g-rel').value === '기타') $('g-rel-custom').focus();
+  });
+  $('g-event').addEventListener('change', function(){
+    syncCustomFields();
+    if ($('g-event').value === '기타') $('g-event-custom').focus();
   });
 
   $('g-add').addEventListener('click', addRecord);
@@ -769,14 +776,17 @@
   function init(){
     $('g-date').value = todayISO();
     records = loadRecords().map(function(r, i){
+      var rel = typeof r.rel === 'string' ? r.rel.trim().slice(0, 16) : '';
+      var ev = typeof r.event === 'string' ? r.event.trim().slice(0, 16) : '';
       return {
         id: r.id || ('r' + i),
         date: r.date || '', dir: r.dir === 'receive' ? 'receive' : 'send',
-        name: r.name, rel: RELS.indexOf(r.rel) >= 0 ? r.rel : '지인',
-        event: EVENTS.indexOf(r.event) >= 0 ? r.event : '기타',
+        name: r.name, rel: rel || '기타',
+        event: ev || '기타',
         amount: Math.round(Number(r.amount) || 0), memo: r.memo || ''
       };
     });
+    syncCustomFields();
     renderAll();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -949,7 +949,7 @@
       <details class="faq-item">
         <summary><span><span class="q-mark">Q</span>일정은 어떻게 추가하고 완료 처리하나요?</span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
         <div class="faq-a">
-          <p>달력에서 날짜를 누르면 그 날의 일정을 보고 추가할 수 있는 창이 열려요. 제목, 카테고리(개인·가족·업무·건강·기념일·여행·기타), 시간, 메모를 넣고 <b>일정 추가</b>를 누르면 달력 칸에 색깔 칩으로 표시돼요.</p>
+          <p>달력에서 날짜를 누르면 그 날의 일정을 보고 추가할 수 있는 창이 열려요. 제목, 카테고리(개인·가족·업무·건강·기념일·여행·기타), 시간, 메모를 넣고 <b>일정 추가</b>를 누르면 달력 칸에 색깔 칩으로 표시돼요. 카테고리에서 <b>기타</b>를 고르면 이름을 직접 입력할 수 있어요.</p>
           <p>일정 왼쪽 체크박스를 누르면 완료 처리되고, 오른쪽 <b>✕</b>로 삭제할 수 있어요. 상단 검색창과 카테고리 필터로 원하는 일정만 골라 볼 수 있어요.</p>
         </div>
       </details>
@@ -1022,6 +1022,7 @@
         <label class="dm-label" for="dm-input-title">일정 추가</label>
         <input id="dm-input-title" type="text" maxlength="40" placeholder="예: 가족 모임, 정기 건강검진" autocomplete="off">
         <div class="dm-cats" id="dm-cats" role="group" aria-label="카테고리"></div>
+        <input id="dm-cat-custom" type="text" maxlength="16" placeholder="기타 카테고리 직접 입력 (예: 모임, 운동, 취미)" aria-label="기타 카테고리 직접 입력" autocomplete="off" hidden>
         <div class="dm-row">
           <input id="dm-time" type="time" aria-label="시간 (선택)">
           <input id="dm-memo" type="text" maxlength="60" placeholder="메모 (선택)" aria-label="메모 (선택)">
@@ -1062,6 +1063,10 @@
   CATS.forEach(function(c){ CAT_LABEL[c.key] = c.label; });
   function catLabel(key){ return CAT_LABEL[key] || '기타'; }
   function catKey(key){ return CAT_LABEL[key] ? key : 'etc'; }
+  function catDisplay(e){
+    if (e && catKey(e.cat) === 'etc' && typeof e.catName === 'string' && e.catName.trim()) return e.catName.trim();
+    return catLabel(catKey(e ? e.cat : 'etc'));
+  }
 
   var DOW = ['일', '월', '화', '수', '목', '금', '토'];
   function parseISO(s){
@@ -1084,7 +1089,7 @@
      상태 · 저장소
   ============================================================ */
   var STORE_KEY = 'calendar-2027-events-v1';
-  var state = { events: [], cat: 'all', query: '', openDate: null, formCat: 'personal' };
+  var state = { events: [], cat: 'all', query: '', openDate: null, formCat: 'personal', formCustom: '' };
 
   var SAMPLE_EVENTS = [
     { date: '2027-01-01', title: '새해 목표 정리', cat: 'personal', time: '10:00', memo: '올해 목표 3가지 적어 두기', done: false },
@@ -1107,15 +1112,15 @@
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (raw === null) {
-        return SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, time: e.time, memo: e.memo, done: !!e.done }; });
+        return SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, catName: '', time: e.time, memo: e.memo, done: !!e.done }; });
       }
       var arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return [];
       return arr.filter(function(e){ return e && typeof e.date === 'string' && typeof e.title === 'string'; }).map(function(e, i){
-        return { id: e.id || ('e' + i), date: e.date, title: e.title, cat: catKey(e.cat), time: e.time || '', memo: e.memo || '', done: !!e.done };
+        return { id: e.id || ('e' + i), date: e.date, title: e.title, cat: catKey(e.cat), catName: typeof e.catName === 'string' ? e.catName.trim().slice(0, 16) : '', time: e.time || '', memo: e.memo || '', done: !!e.done };
       });
     } catch (err) {
-      return SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, time: e.time, memo: e.memo, done: !!e.done }; });
+      return SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, catName: '', time: e.time, memo: e.memo, done: !!e.done }; });
     }
   }
   function persist(){
@@ -1131,7 +1136,7 @@
     return state.events.filter(function(e){
       if (state.cat !== 'all' && e.cat !== state.cat) return false;
       if (q) {
-        var hay = (e.title + ' ' + (e.memo || '')).toLowerCase();
+        var hay = (e.title + ' ' + (e.memo || '') + ' ' + catDisplay(e)).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -1149,7 +1154,7 @@
       var date = cell.getAttribute('data-date');
       var evs = eventsOn(date).filter(function(e){
         if (state.cat !== 'all' && e.cat !== state.cat) return false;
-        if (q) return (e.title + ' ' + (e.memo || '')).toLowerCase().indexOf(q) !== -1;
+        if (q) return (e.title + ' ' + (e.memo || '') + ' ' + catDisplay(e)).toLowerCase().indexOf(q) !== -1;
         return true;
       });
       var box = cell.querySelector('.day-events');
@@ -1216,7 +1221,7 @@
     if (!q) { card.hidden = true; return; }
     card.hidden = false;
     var list = visibleEvents().filter(function(e){
-      return (e.title + ' ' + (e.memo || '')).toLowerCase().indexOf(q.toLowerCase()) !== -1;
+      return (e.title + ' ' + (e.memo || '') + ' ' + catDisplay(e)).toLowerCase().indexOf(q.toLowerCase()) !== -1;
     }).sort(function(a, b){ return a.date.localeCompare(b.date); });
     $('search-count').textContent = list.length + '건';
     if (!list.length) {
@@ -1227,7 +1232,7 @@
       var cat = catKey(e.cat);
       return '<button class="up-item' + (e.done ? ' is-done' : '') + '" type="button" data-date="' + e.date + '">' +
         '<span class="up-title cat-' + cat + '"><i class="up-dot"></i><span>' + esc(e.title) + '</span></span>' +
-        '<span class="up-dday">' + esc(catLabel(cat)) + '</span>' +
+        '<span class="up-dday">' + esc(catDisplay(e)) + '</span>' +
         '<span class="up-date">' + fmtDateShort(e.date) + (e.time ? ' · ' + esc(e.time) : '') + '</span>' +
       '</button>';
     }).join('') + '</div>';
@@ -1249,11 +1254,14 @@
       return '<button class="dm-cat cat-' + c.key + (c.key === state.formCat ? ' is-active' : '') + '" type="button" data-cat="' + c.key + '">' + c.label + '</button>';
     }).join('');
   }
-  function setFormCat(key){
+  function setFormCat(key, keepCustom){
     state.formCat = catKey(key);
     Array.prototype.forEach.call($('dm-cats').querySelectorAll('.dm-cat'), function(b){
       b.classList.toggle('is-active', b.getAttribute('data-cat') === state.formCat);
     });
+    var inp = $('dm-cat-custom');
+    if (!keepCustom && state.formCat !== 'etc') { inp.value = ''; state.formCustom = ''; }
+    inp.hidden = state.formCat !== 'etc';
   }
 
   function renderModalEvents(){
@@ -1266,7 +1274,7 @@
     }
     $('dm-events').innerHTML = evs.map(function(e){
       var cat = catKey(e.cat);
-      var meta = '<span class="dm-cat-chip cat-' + cat + '">' + catLabel(cat) + '</span>';
+      var meta = '<span class="dm-cat-chip cat-' + cat + '">' + esc(catDisplay(e)) + '</span>';
       if (e.time) meta += '<span>' + esc(e.time) + '</span>';
       if (e.memo) meta += '<span>' + esc(e.memo) + '</span>';
       return '<div class="dm-item' + (e.done ? ' is-done' : '') + '">' +
@@ -1285,7 +1293,7 @@
     var hol = HOL_MAP[date];
     $('dm-hol-wrap').innerHTML = hol ? '<span class="dm-hol">' + esc(hol.name) + (hol.type === '대체공휴일' ? '' : ' · 공휴일') + '</span>' : '';
     $('dm-msg').textContent = '';
-    setFormCat(state.formCat);
+    setFormCat(state.formCat, true);
     renderModalEvents();
     var dlg = $('day-modal');
     if (typeof dlg.showModal === 'function') {
@@ -1321,6 +1329,11 @@
   $('dm-cats').addEventListener('click', function(e){
     var btn = e.target.closest('.dm-cat'); if (!btn) return;
     setFormCat(btn.getAttribute('data-cat'));
+    if (state.formCat === 'etc' && !$('dm-cat-custom').hidden) $('dm-cat-custom').focus();
+  });
+
+  $('dm-cat-custom').addEventListener('input', function(){
+    state.formCustom = $('dm-cat-custom').value;
   });
 
   $('dm-events').addEventListener('click', function(e){
@@ -1344,11 +1357,14 @@
     var title = $('dm-input-title').value.trim();
     if (!title) { $('dm-msg').textContent = '일정 제목을 입력해 주세요.'; $('dm-input-title').focus(); return; }
     $('dm-msg').textContent = '';
+    var cat = catKey(state.formCat);
+    var catName = cat === 'etc' ? $('dm-cat-custom').value.trim().slice(0, 16) : '';
     var ev = {
       id: 'e' + Date.now() + Math.floor(Math.random() * 1000),
       date: state.openDate,
       title: title,
-      cat: catKey(state.formCat),
+      cat: cat,
+      catName: catName,
       time: $('dm-time').value || '',
       memo: $('dm-memo').value.trim(),
       done: false
@@ -1358,6 +1374,7 @@
     $('dm-input-title').value = '';
     $('dm-time').value = '';
     $('dm-memo').value = '';
+    if (cat === 'etc') { $('dm-cat-custom').value = ''; state.formCustom = ''; }
     renderAll();
     $('dm-input-title').focus();
   });
@@ -1377,7 +1394,7 @@
   });
 
   $('ev-sample').addEventListener('click', function(){
-    state.events = SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, time: e.time, memo: e.memo, done: !!e.done }; });
+    state.events = SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, catName: '', time: e.time, memo: e.memo, done: !!e.done }; });
     persist();
     renderAll();
   });

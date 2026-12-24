@@ -610,6 +610,8 @@
     gap: 10px;
   }
 
+  .grid-2 .field-full { grid-column: 1 / -1; }
+
   #entry-form {
     display: flex;
     flex-direction: column;
@@ -1271,6 +1273,10 @@
               <option value="기타">기타</option>
             </select>
           </label>
+          <label class="field field-full" for="f-cat-custom" id="f-cat-custom-field" hidden>
+            <span class="label">기타 카테고리 직접 입력 <span class="opt">선택</span></span>
+            <input id="f-cat-custom" type="text" maxlength="16" autocomplete="off" placeholder="예: 반려동물, 병원비, 교육비">
+          </label>
         </div>
         <label class="field" for="f-amount">
           <span class="label">금액</span>
@@ -1430,7 +1436,8 @@
   function sanitizeItem(it) {
     if (!it || typeof it !== 'object') return null;
     if (it.type !== 'income' && it.type !== 'expense') return null;
-    if (CATS.indexOf(it.cat) === -1) return null;
+    if (typeof it.cat !== 'string' || !it.cat.trim()) return null;
+    var catName = it.cat.trim().slice(0, 16);
     if (typeof it.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(it.date)) return null;
     var amt = Number(it.amount);
     if (!isFinite(amt) || amt <= 0) return null;
@@ -1438,7 +1445,7 @@
       id: typeof it.id === 'string' && it.id ? it.id : uid(),
       type: it.type,
       date: it.date,
-      cat: it.cat,
+      cat: catName,
       amount: Math.round(amt),
       memo: typeof it.memo === 'string' ? it.memo.slice(0, 60) : '',
       sample: !!it.sample
@@ -1486,6 +1493,8 @@
     segBtns: Array.prototype.slice.call(document.querySelectorAll('.seg-btn')),
     dateInput: $('f-date'),
     catSelect: $('f-cat'),
+    catCustomField: $('f-cat-custom-field'),
+    catCustom: $('f-cat-custom'),
     amountInput: $('f-amount'),
     memoInput: $('f-memo'),
     formError: $('form-error'),
@@ -1585,7 +1594,7 @@
       var pct = t.expense > 0 ? (r.amount / t.expense) * 100 : 0;
 
       var row = document.createElement('div');
-      row.className = 'bar-row ' + CAT_CLASS[r.cat];
+      row.className = 'bar-row ' + (CAT_CLASS[r.cat] || 'cat-etc');
 
       var top = document.createElement('div');
       top.className = 'bar-top';
@@ -1647,7 +1656,7 @@
       var it = o.it;
 
       var li = document.createElement('li');
-      li.className = 'entry ' + CAT_CLASS[it.cat];
+      li.className = 'entry ' + (CAT_CLASS[it.cat] || 'cat-etc');
 
       var main = document.createElement('div');
       main.className = 'entry-main';
@@ -1758,6 +1767,17 @@
     });
   });
 
+  function syncCatCustom() {
+    var show = els.catSelect.value === '기타';
+    els.catCustomField.hidden = !show;
+    if (!show) els.catCustom.value = '';
+  }
+
+  els.catSelect.addEventListener('change', function () {
+    syncCatCustom();
+    if (!els.catCustomField.hidden) els.catCustom.focus();
+  });
+
   els.amountInput.addEventListener('input', function () {
     var d = digitsOf(els.amountInput.value);
     els.amountInput.value = d ? fmt(Number(d)) : '';
@@ -1819,7 +1839,11 @@
       return;
     }
     var cat = els.catSelect.value;
-    if (CATS.indexOf(cat) === -1) cat = '기타';
+    if (cat === '기타') {
+      var customCat = els.catCustom.value.trim().slice(0, 16);
+      cat = customCat || '기타';
+    }
+    if (!cat) cat = '기타';
     var memo = els.memoInput.value.trim().slice(0, 40);
 
     state.items.push({
@@ -1896,6 +1920,7 @@
 
   load();
   renderAll();
+  syncCatCustom();
 })();
 </script>
 </body>
