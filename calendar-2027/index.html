@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4F46E5">
+<title>2027년 달력 · 공휴일·대체공휴일 포함 일정관리 (무료)</title>
+<meta name="description" content="2027년 1월~12월 월간 달력에 대한민국 법정 공휴일·대체공휴일 24일을 표시하고, 날짜를 눌러 일정을 추가·완료·삭제·검색할 수 있는 무료 웹 일정관리입니다. 회원가입 없이 브라우저에 바로 저장돼요.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="2027 달력 일정관리">
+<meta property="og:title" content="2027년 달력 · 공휴일·대체공휴일 포함 일정관리">
+<meta property="og:description" content="2027년 12개월 달력에 법정 공휴일·대체공휴일을 표시하고, 날짜를 눌러 일정을 추가·완료·검색하는 무료 웹 일정관리.">
+<link rel="canonical" href="https://hoonihooni1010.github.io/calendar-2027/">
+<meta property="og:url" content="https://hoonihooni1010.github.io/calendar-2027/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2027년 달력 일정관리",
+  "description": "2027년 1월~12월 월간 달력, 법정 공휴일·대체공휴일 표시, 날짜별 일정 추가·완료·검색 기능을 제공하는 무료 웹 일정관리.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "All",
+  "browserRequirements": "HTML5, JavaScript",
+  "inLanguage": "ko-KR",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<style>
+  :root{
+    --accent:#4F46E5; --accent-dark:#4338CA; --accent-50:#EEF0FF; --accent-100:#D9DDFC;
+    --btn-bg:#4F46E5; --btn-bg-hover:#4338CA;
+    --green:#059669; --green-50:#ECFDF5;
+    --amber:#B45309; --amber-50:#FFF7ED;
+    --red:#DC2626; --red-50:#FEF2F2;
+    --ink:#191F28; --ink-2:#3A4352; --muted:#6B7684; --faint:#98A2B3;
+    --line:#E7EAF0; --line-soft:#F0F2F6; --soft:#F4F6FA;
+    --card:#ffffff; --input:#ffffff; --page:#ffffff;
+    --radius-lg:22px; --radius-md:16px; --radius-sm:12px;
+    --shadow-card:0 1px 2px rgba(16,24,40,.04), 0 10px 30px -12px rgba(16,24,40,.12);
+    --shadow-soft:0 1px 2px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --accent:#9BA5FF; --accent-dark:#B9C1FF; --accent-50:#1C2047; --accent-100:#2B3170;
+      --green:#4ADE80; --green-50:#10281F;
+      --amber:#FBBF24; --amber-50:#2B2113;
+      --red:#F87171; --red-50:#2E1719;
+      --ink:#E9EDF4; --ink-2:#C3CBD8; --muted:#94A0B2; --faint:#6B7789;
+      --line:#2A3341; --line-soft:#222A36; --soft:#1A2230;
+      --card:#141B26; --input:#0F1620; --page:#0D131C;
+      --shadow-card:0 1px 2px rgba(0,0,0,.3), 0 10px 30px -12px rgba(0,0,0,.5);
+      --shadow-soft:0 1px 2px rgba(0,0,0,.3);
+    }
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1100px 420px at 50% -180px, var(--accent-50) 0%, rgba(238,240,255,0) 62%),
+      var(--page);
+    color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    font-size:16px; line-height:1.5; letter-spacing:-0.012em;
+    word-break:keep-all; overflow-wrap:break-word;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  h1,h2,h3,p,dl,dd,dt,ul,ol{margin:0}
+  ul,ol{padding:0;list-style:none}
+  button{font:inherit;color:inherit;letter-spacing:inherit}
+  input,select{font:inherit;color:inherit;letter-spacing:inherit}
+  a{color:inherit}
+  [hidden]{display:none !important}
+  .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
+
+  .site-header{position:relative;z-index:5}
+  .header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+  .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:var(--btn-bg);box-shadow:0 6px 14px -6px rgba(79,70,229,.55);flex:none}
+  .brand-name{font-size:17px;font-weight:800;letter-spacing:-0.03em}
+  .header-note{font-size:13px;color:var(--muted);font-weight:500;text-align:right}
+
+  .hero{padding:22px 0 18px}
+  .hero h1{font-size:clamp(25px,3.6vw,35px);font-weight:800;letter-spacing:-0.035em;line-height:1.25}
+  .hero p{margin-top:8px;font-size:15.5px;color:var(--muted);line-height:1.55}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:20px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 15px;font-size:14px;font-weight:700;color:var(--ink-2);cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+  .btn:hover{border-color:var(--faint)}
+  .btn-primary{background:var(--btn-bg);border-color:var(--btn-bg);color:#fff}
+  .btn-primary:hover{background:var(--btn-bg-hover);border-color:var(--btn-bg-hover)}
+  .btn-soft{background:var(--accent-50);border-color:transparent;color:var(--accent)}
+  .btn-sm{padding:8px 12px;font-size:13px;border-radius:10px}
+  .btn-danger-ghost{color:var(--red);border-color:transparent;background:var(--red-50)}
+  .btn:focus-visible,.fchip:focus-visible,.m-pill:focus-visible,.day:focus-visible,.dm-check:focus-visible,.dm-del:focus-visible,.dm-cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* 카테고리 색 */
+  .cat-personal{--c:#4F46E5;--cbg:#EEF0FF}
+  .cat-family{--c:#059669;--cbg:#E6F7F0}
+  .cat-work{--c:#2563EB;--cbg:#E8F0FE}
+  .cat-health{--c:#E11D48;--cbg:#FDECEF}
+  .cat-anniv{--c:#B45309;--cbg:#FEF3E2}
+  .cat-travel{--c:#0891B2;--cbg:#E4F6FA}
+  .cat-etc{--c:#6B7280;--cbg:#F1F3F6}
+  @media (prefers-color-scheme: dark){
+    .cat-personal{--c:#A5B4FC;--cbg:#232650}
+    .cat-family{--c:#6EE7B7;--cbg:#133528}
+    .cat-work{--c:#93C5FD;--cbg:#1B2E4D}
+    .cat-health{--c:#FDA4AF;--cbg:#3B1A23}
+    .cat-anniv{--c:#FCD34D;--cbg:#3A2C12}
+    .cat-travel{--c:#67E8F9;--cbg:#13323B}
+    .cat-etc{--c:#CBD5E1;--cbg:#252E3B}
+  }
+
+  /* 툴바 */
+  .toolbar{display:grid;gap:12px;padding:14px 16px;border-radius:18px}
+  .toolbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .search-box{flex:1 1 240px;min-width:0;display:flex;align-items:center;gap:8px;background:var(--input);border:1.5px solid var(--line);border-radius:12px;padding:0 12px;transition:border-color .15s,box-shadow .15s}
+  .search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-50)}
+  .search-box svg{flex:none;color:var(--faint)}
+  .search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:11px 0;font-size:14.5px;font-weight:600}
+  .search-box input::placeholder{color:var(--faint);font-weight:500}
+  .toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .fchips{display:flex;gap:6px;flex-wrap:wrap}
+  .fchip{appearance:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+  .fchip:hover{color:var(--ink)}
+  .fchip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,var(--faint))}
+  .fchip.is-active{color:var(--ink);border-color:var(--ink);background:var(--soft)}
+  .fchip.cat-personal.is-active,.fchip.cat-family.is-active,.fchip.cat-work.is-active,.fchip.cat-health.is-active,.fchip.cat-anniv.is-active,.fchip.cat-travel.is-active,.fchip.cat-etc.is-active{background:var(--cbg);border-color:var(--c);color:var(--c)}
+
+  .cal-layout{display:grid;grid-template-columns:296px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+  .side{display:grid;gap:14px;min-width:0;position:sticky;top:16px}
+  .side h2{font-size:15px;font-weight:800;letter-spacing:-0.02em}
+  .side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .side-head span{font-size:12px;color:var(--muted);font-weight:600}
+  .side-card{padding:16px 16px}
+
+  .prog-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .prog-nums div{background:var(--soft);border-radius:11px;padding:9px 10px;min-width:0}
+  .prog-nums span{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+  .prog-nums strong{display:block;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px}
+  .prog-track{margin-top:11px;height:9px;border-radius:999px;background:var(--soft);overflow:hidden}
+  .prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#818CF8);transition:width .25s}
+
+  .up-list{display:grid;gap:4px}
+  .up-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:8px 8px;border-radius:10px;border:0;background:transparent;cursor:pointer;text-align:left;width:100%}
+  .up-item:hover{background:var(--soft)}
+  .up-title{display:flex;align-items:center;gap:6px;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink-2)}
+  .up-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+  .up-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .up-item.is-done .up-title span{text-decoration:line-through;color:var(--muted)}
+  .up-date{grid-column:1 / -1;font-size:11.5px;color:var(--muted);padding-left:14px;font-variant-numeric:tabular-nums}
+  .up-dday{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-50);border-radius:999px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .up-dday.soon{background:var(--red-50);color:var(--red)}
+  .empty-note{padding:16px 12px;border-radius:11px;background:var(--soft);text-align:center;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  .main-col{min-width:0}
+  .month-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-ms-overflow-style:none}
+  .month-nav::-webkit-scrollbar{display:none}
+  .m-pill{flex:none;appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .m-pill:hover{border-color:var(--faint);color:var(--ink)}
+  .m-pill.is-now{background:var(--accent-50);border-color:var(--accent-100);color:var(--accent)}
+
+  .months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  .month{padding:14px 14px 12px;border-radius:18px;scroll-margin-top:16px;min-width:0}
+  .month-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:2px 4px 8px}
+  .month-head h3{font-size:17px;font-weight:800;letter-spacing:-0.03em}
+  .month-sub{font-size:12px;color:var(--muted);font-weight:600}
+  .weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0 0 4px;font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+  .weekdays span.sun{color:var(--red)}
+  .weekdays span.sat{color:var(--accent)}
+  .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+  .day-pad{min-height:52px}
+  .day{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:1px;min-height:52px;min-width:0;padding:3px 4px;border:1px solid transparent;border-radius:9px;background:transparent;cursor:pointer;text-align:left;overflow:hidden;transition:background .12s,border-color .12s}
+  .day:hover{background:var(--soft)}
+  .day.is-hit{border-color:var(--accent);background:var(--accent-50)}
+  .day-num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:7px;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .day.sun .day-num{color:var(--red)}
+  .day.sat .day-num{color:var(--accent)}
+  .day.holiday .day-num{color:var(--red)}
+  .day.today .day-num{background:var(--btn-bg);color:#fff}
+  .day-holiday{flex:none;font-size:9px;font-weight:700;line-height:1.15;color:var(--red);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-1px}
+  .day-events{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .ev-chip{display:block;font-size:9px;line-height:1.4;padding:0 3px;border-radius:4px;font-weight:700;background:var(--cbg);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev-chip.is-done{text-decoration:line-through;opacity:.55}
+  .ev-more{font-size:8.5px;font-weight:700;color:var(--muted);padding-left:2px;line-height:1.3}
+
+  .holidays-card{margin-top:20px}
+  .holidays-card h2{font-size:16px;font-weight:800;letter-spacing:-0.02em}
+  .holidays-card p{margin-top:4px;font-size:12.5px;color:var(--muted)}
+  .hol-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+  .hol-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:var(--soft);min-width:0}
+  .hol-date{flex:none;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--red);min-width:52px}
+  .hol-name{font-size:12.5px;font-weight:600;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hol-item.alt .hol-date{color:var(--accent)}
+
+  .faq{margin-top:44px}
+  .faq > h2{font-size:22px;font-weight:800;letter-spacing:-0.03em;padding:0 2px 14px}
+  .faq-list{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:var(--card);box-shadow:var(--shadow-soft)}
+  .faq-item + .faq-item{border-top:1px solid var(--line-soft)}
+  .faq-item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;cursor:pointer;font-size:15.5px;font-weight:700;letter-spacing:-0.02em;line-height:1.45}
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary .q-mark{display:inline-block;color:var(--accent);font-weight:800;margin-right:8px}
+  .faq-item summary .chev{flex:none;color:var(--muted);transition:transform .2s}
+  .faq-item[open] summary .chev{transform:rotate(180deg)}
+  .faq-item .faq-a{padding:0 22px 20px;font-size:14px;line-height:1.75;color:var(--ink-2)}
+  .faq-item .faq-a p + p{margin-top:8px}
+  .faq-item .faq-a b{font-weight:700;color:var(--ink)}
+  .faq-item .faq-a .ex{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+
+  .disclaimer{margin-top:18px;font-size:13px;line-height:1.65;color:var(--muted);background:var(--soft);border:1px solid var(--line-soft);border-radius:14px;padding:15px 18px}
+
+  .kmong-card{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;background:linear-gradient(135deg,var(--accent-50),var(--card) 70%);border:1px solid var(--accent-100);border-radius:var(--radius-lg);padding:24px}
+  .kmong-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--accent-100);color:var(--accent);font-size:12px;font-weight:800}
+  .kmong-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+  .kmong-main h2{margin-top:10px;font-size:20px;font-weight:800;letter-spacing:-0.03em}
+  .kmong-main p{margin-top:7px;font-size:14px;color:var(--ink-2);line-height:1.6}
+  .kmong-main p b{color:var(--ink);font-weight:700}
+  .kmong-note{margin-top:6px !important;font-size:13px !important;color:var(--muted) !important}
+  .kmong-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .kmong-side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:210px;box-shadow:var(--shadow-soft)}
+  .kmong-side .k-label{font-size:12px;font-weight:700;color:var(--muted)}
+  .kmong-side .k-price{margin-top:2px;font-size:22px;font-weight:800;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+  .kmong-side ul{margin-top:10px;display:grid;gap:5px;font-size:12.5px;color:var(--ink-2)}
+  .kmong-side li{padding-left:14px;position:relative}
+  .kmong-side li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+  .site-footer{margin-top:40px;border-top:1px solid var(--line-soft);padding:24px 0 46px}
+  .footer-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .footer-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink-2)}
+  .footer-brand .brand-mark{width:24px;height:24px;border-radius:8px;box-shadow:none}
+
+  /* 날짜 모달 */
+  dialog.day-modal{border:0;padding:0;border-radius:20px;width:min(460px,calc(100vw - 24px));max-width:none;max-height:min(88vh,780px);background:var(--card);color:var(--ink);box-shadow:0 24px 60px -20px rgba(16,24,40,.45);overflow:hidden}
+  dialog.day-modal::backdrop{background:rgba(15,23,42,.45)}
+  .dm-wrap{display:flex;flex-direction:column;max-height:min(88vh,780px)}
+  .dm-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:18px 20px 12px;border-bottom:1px solid var(--line-soft)}
+  .dm-head h2{font-size:19px;font-weight:800;letter-spacing:-0.03em}
+  .dm-sub{margin-top:3px;font-size:12.5px;color:var(--muted)}
+  .dm-hol{display:inline-flex;margin-top:6px;padding:3px 9px;border-radius:999px;background:var(--red-50);color:var(--red);font-size:12px;font-weight:800}
+  .dm-close{flex:none;appearance:none;border:0;background:var(--soft);color:var(--ink-2);width:34px;height:34px;border-radius:10px;font-size:15px;cursor:pointer;line-height:1}
+  .dm-close:hover{background:var(--line)}
+  .dm-body{padding:14px 20px 20px;overflow-y:auto}
+  .dm-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+  .dm-item{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:12px;background:var(--soft);margin-bottom:8px}
+  .dm-check{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--faint);background:var(--card);color:transparent;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;margin-top:1px}
+  .dm-check.is-checked{background:var(--btn-bg);border-color:var(--btn-bg);color:#fff}
+  .dm-item-body{flex:1;min-width:0}
+  .dm-title{font-size:14px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+  .dm-item.is-done .dm-title{text-decoration:line-through;color:var(--muted)}
+  .dm-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--muted)}
+  .dm-cat-chip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;background:var(--cbg);color:var(--c)}
+  .dm-del{flex:none;appearance:none;border:0;background:transparent;color:var(--faint);width:30px;height:30px;border-radius:9px;font-size:14px;cursor:pointer;line-height:1}
+  .dm-del:hover{background:var(--red-50);color:var(--red)}
+  .dm-empty{padding:16px 12px;border-radius:12px;background:var(--soft);text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.6}
+  .dm-form{padding-top:14px;border-top:1px solid var(--line-soft);display:grid;gap:9px}
+  .dm-form label.dm-label{font-size:12.5px;font-weight:800;color:var(--accent)}
+  .dm-form input[type="text"],.dm-form input[type="time"]{width:100%;min-width:0;height:42px;background:var(--input);border:1.5px solid var(--line);border-radius:11px;padding:0 11px;font-size:14px;font-weight:600;outline:0;color:var(--ink)}
+  .dm-form input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-50)}
+  .dm-form input::placeholder{color:var(--faint);font-weight:500}
+  .dm-cats{display:flex;gap:5px;flex-wrap:wrap}
+  .dm-cat{appearance:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .dm-cat.is-active{background:var(--cbg);border-color:var(--c);color:var(--c)}
+  .dm-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}
+  .dm-msg{font-size:12.5px;color:var(--red);min-height:16px}
+  .dm-form .btn{width:100%;height:44px}
+
+  @media (max-width:1000px){
+    .cal-layout{grid-template-columns:minmax(0,1fr)}
+    .side{position:static;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .side .search-card{grid-column:1 / -1}
+    .hol-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:760px){
+    .months{grid-template-columns:minmax(0,1fr)}
+    .hol-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 14px}
+    .card{padding:16px;border-radius:18px}
+    .month{padding:12px 10px 10px;border-radius:16px}
+    .hero{padding:16px 0 14px}
+    .hero p{font-size:14.5px}
+    .side{grid-template-columns:minmax(0,1fr)}
+    .toolbar{padding:12px}
+    .toolbar-actions{width:100%}
+    .toolbar-actions .btn{flex:1}
+    .day-pad,.day{min-height:50px}
+    .day{padding:3px 3px}
+    .faq{margin-top:36px}
+    .faq > h2{font-size:20px}
+    .faq-item summary{padding:15px 16px;font-size:14.5px}
+    .faq-item .faq-a{padding:0 16px 18px}
+    .header-note{display:none}
+    .kmong-card{grid-template-columns:minmax(0,1fr);padding:18px}
+    .kmong-main h2{font-size:18px}
+    dialog.day-modal{margin:auto auto 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;max-height:90vh}
+    .dm-wrap{max-height:90vh}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="2027 달력 일정관리 홈으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2" stroke="#fff" stroke-width="2"/><path d="M3.5 9.8h17M8 3.5v3.2M16 3.5v3.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="8.2" cy="13.6" r="1.3" fill="#fff"/><circle cx="12" cy="13.6" r="1.3" fill="#fff"/><circle cx="15.8" cy="13.6" r="1.3" fill="#fff"/></svg>
+      </span>
+      <span class="brand-name">2027 달력 일정관리</span>
+    </a>
+    <span class="header-note">무료 맛보기 · 회원가입 없이 바로</span>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+
+  <section class="hero">
+    <h1>2027년, 공휴일까지<br>한눈에 챙기는 달력</h1>
+    <p>2027년 1월부터 12월까지 법정 공휴일·대체공휴일을 표시한 달력이에요. 날짜를 눌러 일정을 추가하고, 끝난 일은 체크해서 관리해 보세요.</p>
+  </section>
+
+  <section class="card toolbar" aria-label="일정 검색과 필터">
+    <div class="toolbar-row">
+      <label class="search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="search-input" type="search" placeholder="일정 검색 (예: 모임, 검진)" autocomplete="off" aria-label="일정 검색">
+      </label>
+      <div class="toolbar-actions">
+        <button class="btn btn-soft btn-sm" type="button" id="ev-sample">샘플 일정 불러오기</button>
+        <button class="btn btn-danger-ghost btn-sm" type="button" id="ev-clear">전체 비우기</button>
+      </div>
+    </div>
+    <div class="fchips" id="cat-filter" role="group" aria-label="카테고리 필터">
+      <button class="fchip is-active" type="button" data-cat="all">전체</button>
+      <button class="fchip cat-personal" type="button" data-cat="personal"><i></i>개인</button>
+      <button class="fchip cat-family" type="button" data-cat="family"><i></i>가족</button>
+      <button class="fchip cat-work" type="button" data-cat="work"><i></i>업무</button>
+      <button class="fchip cat-health" type="button" data-cat="health"><i></i>건강</button>
+      <button class="fchip cat-anniv" type="button" data-cat="anniv"><i></i>기념일</button>
+      <button class="fchip cat-travel" type="button" data-cat="travel"><i></i>여행</button>
+      <button class="fchip cat-etc" type="button" data-cat="etc"><i></i>기타</button>
+    </div>
+  </section>
+
+  <div class="cal-layout">
+    <aside class="side">
+      <section class="card side-card" aria-labelledby="stat-title">
+        <div class="side-head"><h2 id="stat-title">일정 현황</h2><span id="stat-rate">0%</span></div>
+        <div class="prog-nums">
+          <div><span>전체 일정</span><strong id="stat-total">0건</strong></div>
+          <div><span>완료</span><strong id="stat-done">0건</strong></div>
+          <div><span>남은 일정</span><strong id="stat-todo">0건</strong></div>
+        </div>
+        <div class="prog-track" role="progressbar" aria-label="일정 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </section>
+
+      <section class="card side-card search-card" id="search-card" aria-labelledby="search-title" hidden>
+        <div class="side-head"><h2 id="search-title">검색 결과</h2><span id="search-count">0건</span></div>
+        <div id="search-list"></div>
+      </section>
+
+      <section class="card side-card" aria-labelledby="up-title">
+        <div class="side-head"><h2 id="up-title">다가오는 일정</h2><span>오늘 기준</span></div>
+        <div class="up-list" id="upcoming-list"></div>
+      </section>
+    </aside>
+
+    <div class="main-col">
+      <nav class="month-nav" id="month-nav" aria-label="월 바로가기">
+        <button class="m-pill" type="button" data-month="1">1월</button>
+        <button class="m-pill" type="button" data-month="2">2월</button>
+        <button class="m-pill" type="button" data-month="3">3월</button>
+        <button class="m-pill" type="button" data-month="4">4월</button>
+        <button class="m-pill" type="button" data-month="5">5월</button>
+        <button class="m-pill" type="button" data-month="6">6월</button>
+        <button class="m-pill" type="button" data-month="7">7월</button>
+        <button class="m-pill" type="button" data-month="8">8월</button>
+        <button class="m-pill" type="button" data-month="9">9월</button>
+        <button class="m-pill" type="button" data-month="10">10월</button>
+        <button class="m-pill" type="button" data-month="11">11월</button>
+        <button class="m-pill" type="button" data-month="12">12월</button>
+      </nav>
+      <div class="months" id="months">
+        <section class="month card" id="month-1" data-month="1" aria-label="2027년 1월 달력">
+          <div class="month-head"><h3>1월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day holiday" type="button" data-date="2027-01-01" aria-label="2027년 1월 1일 금요일, 신정"><span class="day-num">1</span><span class="day-holiday">신정</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-01-02" aria-label="2027년 1월 2일 토요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-01-03" aria-label="2027년 1월 3일 일요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-04" aria-label="2027년 1월 4일 월요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-05" aria-label="2027년 1월 5일 화요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-06" aria-label="2027년 1월 6일 수요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-07" aria-label="2027년 1월 7일 목요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-08" aria-label="2027년 1월 8일 금요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-01-09" aria-label="2027년 1월 9일 토요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-01-10" aria-label="2027년 1월 10일 일요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-11" aria-label="2027년 1월 11일 월요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-12" aria-label="2027년 1월 12일 화요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-13" aria-label="2027년 1월 13일 수요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-14" aria-label="2027년 1월 14일 목요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-15" aria-label="2027년 1월 15일 금요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-01-16" aria-label="2027년 1월 16일 토요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-01-17" aria-label="2027년 1월 17일 일요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-18" aria-label="2027년 1월 18일 월요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-19" aria-label="2027년 1월 19일 화요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-20" aria-label="2027년 1월 20일 수요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-21" aria-label="2027년 1월 21일 목요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-22" aria-label="2027년 1월 22일 금요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-01-23" aria-label="2027년 1월 23일 토요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-01-24" aria-label="2027년 1월 24일 일요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-25" aria-label="2027년 1월 25일 월요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-26" aria-label="2027년 1월 26일 화요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-27" aria-label="2027년 1월 27일 수요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-28" aria-label="2027년 1월 28일 목요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-01-29" aria-label="2027년 1월 29일 금요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-01-30" aria-label="2027년 1월 30일 토요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-01-31" aria-label="2027년 1월 31일 일요일"><span class="day-num">31</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-2" data-month="2" aria-label="2027년 2월 달력">
+          <div class="month-head"><h3>2월</h3><span class="month-sub">28일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-02-01" aria-label="2027년 2월 1일 월요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-02" aria-label="2027년 2월 2일 화요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-03" aria-label="2027년 2월 3일 수요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-04" aria-label="2027년 2월 4일 목요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-05" aria-label="2027년 2월 5일 금요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day sat holiday" type="button" data-date="2027-02-06" aria-label="2027년 2월 6일 토요일, 설 연휴"><span class="day-num">6</span><span class="day-holiday">설 연휴</span><span class="day-events"></span></button>
+            <button class="day sun holiday" type="button" data-date="2027-02-07" aria-label="2027년 2월 7일 일요일, 설날"><span class="day-num">7</span><span class="day-holiday">설날</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-02-08" aria-label="2027년 2월 8일 월요일, 설 연휴"><span class="day-num">8</span><span class="day-holiday">설 연휴</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-02-09" aria-label="2027년 2월 9일 화요일, 대체공휴일(설날)"><span class="day-num">9</span><span class="day-holiday">대체공휴일(설날)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-10" aria-label="2027년 2월 10일 수요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-11" aria-label="2027년 2월 11일 목요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-12" aria-label="2027년 2월 12일 금요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-02-13" aria-label="2027년 2월 13일 토요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-02-14" aria-label="2027년 2월 14일 일요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-15" aria-label="2027년 2월 15일 월요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-16" aria-label="2027년 2월 16일 화요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-17" aria-label="2027년 2월 17일 수요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-18" aria-label="2027년 2월 18일 목요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-19" aria-label="2027년 2월 19일 금요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-02-20" aria-label="2027년 2월 20일 토요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-02-21" aria-label="2027년 2월 21일 일요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-22" aria-label="2027년 2월 22일 월요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-23" aria-label="2027년 2월 23일 화요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-24" aria-label="2027년 2월 24일 수요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-25" aria-label="2027년 2월 25일 목요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-02-26" aria-label="2027년 2월 26일 금요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-02-27" aria-label="2027년 2월 27일 토요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-02-28" aria-label="2027년 2월 28일 일요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-3" data-month="3" aria-label="2027년 3월 달력">
+          <div class="month-head"><h3>3월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day holiday" type="button" data-date="2027-03-01" aria-label="2027년 3월 1일 월요일, 삼일절"><span class="day-num">1</span><span class="day-holiday">삼일절</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-02" aria-label="2027년 3월 2일 화요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-03" aria-label="2027년 3월 3일 수요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-04" aria-label="2027년 3월 4일 목요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-05" aria-label="2027년 3월 5일 금요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-03-06" aria-label="2027년 3월 6일 토요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-03-07" aria-label="2027년 3월 7일 일요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-08" aria-label="2027년 3월 8일 월요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-09" aria-label="2027년 3월 9일 화요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-10" aria-label="2027년 3월 10일 수요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-11" aria-label="2027년 3월 11일 목요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-12" aria-label="2027년 3월 12일 금요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-03-13" aria-label="2027년 3월 13일 토요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-03-14" aria-label="2027년 3월 14일 일요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-15" aria-label="2027년 3월 15일 월요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-16" aria-label="2027년 3월 16일 화요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-17" aria-label="2027년 3월 17일 수요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-18" aria-label="2027년 3월 18일 목요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-19" aria-label="2027년 3월 19일 금요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-03-20" aria-label="2027년 3월 20일 토요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-03-21" aria-label="2027년 3월 21일 일요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-22" aria-label="2027년 3월 22일 월요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-23" aria-label="2027년 3월 23일 화요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-24" aria-label="2027년 3월 24일 수요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-25" aria-label="2027년 3월 25일 목요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-26" aria-label="2027년 3월 26일 금요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-03-27" aria-label="2027년 3월 27일 토요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-03-28" aria-label="2027년 3월 28일 일요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-29" aria-label="2027년 3월 29일 월요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-30" aria-label="2027년 3월 30일 화요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-03-31" aria-label="2027년 3월 31일 수요일"><span class="day-num">31</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-4" data-month="4" aria-label="2027년 4월 달력">
+          <div class="month-head"><h3>4월</h3><span class="month-sub">30일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-04-01" aria-label="2027년 4월 1일 목요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-02" aria-label="2027년 4월 2일 금요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-04-03" aria-label="2027년 4월 3일 토요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-04-04" aria-label="2027년 4월 4일 일요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-05" aria-label="2027년 4월 5일 월요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-06" aria-label="2027년 4월 6일 화요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-07" aria-label="2027년 4월 7일 수요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-08" aria-label="2027년 4월 8일 목요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-09" aria-label="2027년 4월 9일 금요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-04-10" aria-label="2027년 4월 10일 토요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-04-11" aria-label="2027년 4월 11일 일요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-12" aria-label="2027년 4월 12일 월요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-13" aria-label="2027년 4월 13일 화요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-14" aria-label="2027년 4월 14일 수요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-15" aria-label="2027년 4월 15일 목요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-16" aria-label="2027년 4월 16일 금요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-04-17" aria-label="2027년 4월 17일 토요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-04-18" aria-label="2027년 4월 18일 일요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-19" aria-label="2027년 4월 19일 월요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-20" aria-label="2027년 4월 20일 화요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-21" aria-label="2027년 4월 21일 수요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-22" aria-label="2027년 4월 22일 목요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-23" aria-label="2027년 4월 23일 금요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-04-24" aria-label="2027년 4월 24일 토요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-04-25" aria-label="2027년 4월 25일 일요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-26" aria-label="2027년 4월 26일 월요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-27" aria-label="2027년 4월 27일 화요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-28" aria-label="2027년 4월 28일 수요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-29" aria-label="2027년 4월 29일 목요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-04-30" aria-label="2027년 4월 30일 금요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-5" data-month="5" aria-label="2027년 5월 달력">
+          <div class="month-head"><h3>5월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day sat holiday" type="button" data-date="2027-05-01" aria-label="2027년 5월 1일 토요일, 노동절"><span class="day-num">1</span><span class="day-holiday">노동절</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-05-02" aria-label="2027년 5월 2일 일요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-05-03" aria-label="2027년 5월 3일 월요일, 대체공휴일(노동절)"><span class="day-num">3</span><span class="day-holiday">대체공휴일(노동절)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-04" aria-label="2027년 5월 4일 화요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-05-05" aria-label="2027년 5월 5일 수요일, 어린이날"><span class="day-num">5</span><span class="day-holiday">어린이날</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-06" aria-label="2027년 5월 6일 목요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-07" aria-label="2027년 5월 7일 금요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-05-08" aria-label="2027년 5월 8일 토요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-05-09" aria-label="2027년 5월 9일 일요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-10" aria-label="2027년 5월 10일 월요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-11" aria-label="2027년 5월 11일 화요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-12" aria-label="2027년 5월 12일 수요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-05-13" aria-label="2027년 5월 13일 목요일, 부처님오신날"><span class="day-num">13</span><span class="day-holiday">부처님오신날</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-14" aria-label="2027년 5월 14일 금요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-05-15" aria-label="2027년 5월 15일 토요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-05-16" aria-label="2027년 5월 16일 일요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-17" aria-label="2027년 5월 17일 월요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-18" aria-label="2027년 5월 18일 화요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-19" aria-label="2027년 5월 19일 수요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-20" aria-label="2027년 5월 20일 목요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-21" aria-label="2027년 5월 21일 금요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-05-22" aria-label="2027년 5월 22일 토요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-05-23" aria-label="2027년 5월 23일 일요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-24" aria-label="2027년 5월 24일 월요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-25" aria-label="2027년 5월 25일 화요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-26" aria-label="2027년 5월 26일 수요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-27" aria-label="2027년 5월 27일 목요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-28" aria-label="2027년 5월 28일 금요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-05-29" aria-label="2027년 5월 29일 토요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-05-30" aria-label="2027년 5월 30일 일요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-05-31" aria-label="2027년 5월 31일 월요일"><span class="day-num">31</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-6" data-month="6" aria-label="2027년 6월 달력">
+          <div class="month-head"><h3>6월</h3><span class="month-sub">30일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-06-01" aria-label="2027년 6월 1일 화요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-02" aria-label="2027년 6월 2일 수요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-03" aria-label="2027년 6월 3일 목요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-04" aria-label="2027년 6월 4일 금요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-06-05" aria-label="2027년 6월 5일 토요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day sun holiday" type="button" data-date="2027-06-06" aria-label="2027년 6월 6일 일요일, 현충일"><span class="day-num">6</span><span class="day-holiday">현충일</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-07" aria-label="2027년 6월 7일 월요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-08" aria-label="2027년 6월 8일 화요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-09" aria-label="2027년 6월 9일 수요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-10" aria-label="2027년 6월 10일 목요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-11" aria-label="2027년 6월 11일 금요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-06-12" aria-label="2027년 6월 12일 토요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-06-13" aria-label="2027년 6월 13일 일요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-14" aria-label="2027년 6월 14일 월요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-15" aria-label="2027년 6월 15일 화요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-16" aria-label="2027년 6월 16일 수요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-17" aria-label="2027년 6월 17일 목요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-18" aria-label="2027년 6월 18일 금요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-06-19" aria-label="2027년 6월 19일 토요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-06-20" aria-label="2027년 6월 20일 일요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-21" aria-label="2027년 6월 21일 월요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-22" aria-label="2027년 6월 22일 화요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-23" aria-label="2027년 6월 23일 수요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-24" aria-label="2027년 6월 24일 목요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-25" aria-label="2027년 6월 25일 금요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-06-26" aria-label="2027년 6월 26일 토요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-06-27" aria-label="2027년 6월 27일 일요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-28" aria-label="2027년 6월 28일 월요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-29" aria-label="2027년 6월 29일 화요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-06-30" aria-label="2027년 6월 30일 수요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-7" data-month="7" aria-label="2027년 7월 달력">
+          <div class="month-head"><h3>7월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-07-01" aria-label="2027년 7월 1일 목요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-02" aria-label="2027년 7월 2일 금요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-07-03" aria-label="2027년 7월 3일 토요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-07-04" aria-label="2027년 7월 4일 일요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-05" aria-label="2027년 7월 5일 월요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-06" aria-label="2027년 7월 6일 화요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-07" aria-label="2027년 7월 7일 수요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-08" aria-label="2027년 7월 8일 목요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-09" aria-label="2027년 7월 9일 금요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-07-10" aria-label="2027년 7월 10일 토요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-07-11" aria-label="2027년 7월 11일 일요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-12" aria-label="2027년 7월 12일 월요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-13" aria-label="2027년 7월 13일 화요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-14" aria-label="2027년 7월 14일 수요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-15" aria-label="2027년 7월 15일 목요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-16" aria-label="2027년 7월 16일 금요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day sat holiday" type="button" data-date="2027-07-17" aria-label="2027년 7월 17일 토요일, 제헌절"><span class="day-num">17</span><span class="day-holiday">제헌절</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-07-18" aria-label="2027년 7월 18일 일요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-07-19" aria-label="2027년 7월 19일 월요일, 대체공휴일(제헌절)"><span class="day-num">19</span><span class="day-holiday">대체공휴일(제헌절)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-20" aria-label="2027년 7월 20일 화요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-21" aria-label="2027년 7월 21일 수요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-22" aria-label="2027년 7월 22일 목요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-23" aria-label="2027년 7월 23일 금요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-07-24" aria-label="2027년 7월 24일 토요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-07-25" aria-label="2027년 7월 25일 일요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-26" aria-label="2027년 7월 26일 월요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-27" aria-label="2027년 7월 27일 화요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-28" aria-label="2027년 7월 28일 수요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-29" aria-label="2027년 7월 29일 목요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-07-30" aria-label="2027년 7월 30일 금요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-07-31" aria-label="2027년 7월 31일 토요일"><span class="day-num">31</span><span class="day-events"></span></button>
+          </div>
+        </section>
+        <section class="month card" id="month-8" data-month="8" aria-label="2027년 8월 달력">
+          <div class="month-head"><h3>8월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <button class="day sun" type="button" data-date="2027-08-01" aria-label="2027년 8월 1일 일요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-02" aria-label="2027년 8월 2일 월요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-03" aria-label="2027년 8월 3일 화요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-04" aria-label="2027년 8월 4일 수요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-05" aria-label="2027년 8월 5일 목요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-06" aria-label="2027년 8월 6일 금요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-08-07" aria-label="2027년 8월 7일 토요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-08-08" aria-label="2027년 8월 8일 일요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-09" aria-label="2027년 8월 9일 월요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-10" aria-label="2027년 8월 10일 화요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-11" aria-label="2027년 8월 11일 수요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-12" aria-label="2027년 8월 12일 목요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-13" aria-label="2027년 8월 13일 금요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-08-14" aria-label="2027년 8월 14일 토요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day sun holiday" type="button" data-date="2027-08-15" aria-label="2027년 8월 15일 일요일, 광복절"><span class="day-num">15</span><span class="day-holiday">광복절</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-08-16" aria-label="2027년 8월 16일 월요일, 대체공휴일(광복절)"><span class="day-num">16</span><span class="day-holiday">대체공휴일(광복절)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-17" aria-label="2027년 8월 17일 화요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-18" aria-label="2027년 8월 18일 수요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-19" aria-label="2027년 8월 19일 목요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-20" aria-label="2027년 8월 20일 금요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-08-21" aria-label="2027년 8월 21일 토요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-08-22" aria-label="2027년 8월 22일 일요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-23" aria-label="2027년 8월 23일 월요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-24" aria-label="2027년 8월 24일 화요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-25" aria-label="2027년 8월 25일 수요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-26" aria-label="2027년 8월 26일 목요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-27" aria-label="2027년 8월 27일 금요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-08-28" aria-label="2027년 8월 28일 토요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-08-29" aria-label="2027년 8월 29일 일요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-30" aria-label="2027년 8월 30일 월요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-08-31" aria-label="2027년 8월 31일 화요일"><span class="day-num">31</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-9" data-month="9" aria-label="2027년 9월 달력">
+          <div class="month-head"><h3>9월</h3><span class="month-sub">30일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-09-01" aria-label="2027년 9월 1일 수요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-02" aria-label="2027년 9월 2일 목요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-03" aria-label="2027년 9월 3일 금요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-09-04" aria-label="2027년 9월 4일 토요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-09-05" aria-label="2027년 9월 5일 일요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-06" aria-label="2027년 9월 6일 월요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-07" aria-label="2027년 9월 7일 화요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-08" aria-label="2027년 9월 8일 수요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-09" aria-label="2027년 9월 9일 목요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-10" aria-label="2027년 9월 10일 금요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-09-11" aria-label="2027년 9월 11일 토요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-09-12" aria-label="2027년 9월 12일 일요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-13" aria-label="2027년 9월 13일 월요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-09-14" aria-label="2027년 9월 14일 화요일, 추석 연휴"><span class="day-num">14</span><span class="day-holiday">추석 연휴</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-09-15" aria-label="2027년 9월 15일 수요일, 추석"><span class="day-num">15</span><span class="day-holiday">추석</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-09-16" aria-label="2027년 9월 16일 목요일, 추석 연휴"><span class="day-num">16</span><span class="day-holiday">추석 연휴</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-17" aria-label="2027년 9월 17일 금요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-09-18" aria-label="2027년 9월 18일 토요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-09-19" aria-label="2027년 9월 19일 일요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-20" aria-label="2027년 9월 20일 월요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-21" aria-label="2027년 9월 21일 화요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-22" aria-label="2027년 9월 22일 수요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-23" aria-label="2027년 9월 23일 목요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-24" aria-label="2027년 9월 24일 금요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-09-25" aria-label="2027년 9월 25일 토요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-09-26" aria-label="2027년 9월 26일 일요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-27" aria-label="2027년 9월 27일 월요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-28" aria-label="2027년 9월 28일 화요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-29" aria-label="2027년 9월 29일 수요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-09-30" aria-label="2027년 9월 30일 목요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-10" data-month="10" aria-label="2027년 10월 달력">
+          <div class="month-head"><h3>10월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-10-01" aria-label="2027년 10월 1일 금요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-10-02" aria-label="2027년 10월 2일 토요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day sun holiday" type="button" data-date="2027-10-03" aria-label="2027년 10월 3일 일요일, 개천절"><span class="day-num">3</span><span class="day-holiday">개천절</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-10-04" aria-label="2027년 10월 4일 월요일, 대체공휴일(개천절)"><span class="day-num">4</span><span class="day-holiday">대체공휴일(개천절)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-05" aria-label="2027년 10월 5일 화요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-06" aria-label="2027년 10월 6일 수요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-07" aria-label="2027년 10월 7일 목요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-08" aria-label="2027년 10월 8일 금요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day sat holiday" type="button" data-date="2027-10-09" aria-label="2027년 10월 9일 토요일, 한글날"><span class="day-num">9</span><span class="day-holiday">한글날</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-10-10" aria-label="2027년 10월 10일 일요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-10-11" aria-label="2027년 10월 11일 월요일, 대체공휴일(한글날)"><span class="day-num">11</span><span class="day-holiday">대체공휴일(한글날)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-12" aria-label="2027년 10월 12일 화요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-13" aria-label="2027년 10월 13일 수요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-14" aria-label="2027년 10월 14일 목요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-15" aria-label="2027년 10월 15일 금요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-10-16" aria-label="2027년 10월 16일 토요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-10-17" aria-label="2027년 10월 17일 일요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-18" aria-label="2027년 10월 18일 월요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-19" aria-label="2027년 10월 19일 화요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-20" aria-label="2027년 10월 20일 수요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-21" aria-label="2027년 10월 21일 목요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-22" aria-label="2027년 10월 22일 금요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-10-23" aria-label="2027년 10월 23일 토요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-10-24" aria-label="2027년 10월 24일 일요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-25" aria-label="2027년 10월 25일 월요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-26" aria-label="2027년 10월 26일 화요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-27" aria-label="2027년 10월 27일 수요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-28" aria-label="2027년 10월 28일 목요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-10-29" aria-label="2027년 10월 29일 금요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-10-30" aria-label="2027년 10월 30일 토요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-10-31" aria-label="2027년 10월 31일 일요일"><span class="day-num">31</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-11" data-month="11" aria-label="2027년 11월 달력">
+          <div class="month-head"><h3>11월</h3><span class="month-sub">30일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-11-01" aria-label="2027년 11월 1일 월요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-02" aria-label="2027년 11월 2일 화요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-03" aria-label="2027년 11월 3일 수요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-04" aria-label="2027년 11월 4일 목요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-05" aria-label="2027년 11월 5일 금요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-11-06" aria-label="2027년 11월 6일 토요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-11-07" aria-label="2027년 11월 7일 일요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-08" aria-label="2027년 11월 8일 월요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-09" aria-label="2027년 11월 9일 화요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-10" aria-label="2027년 11월 10일 수요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-11" aria-label="2027년 11월 11일 목요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-12" aria-label="2027년 11월 12일 금요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-11-13" aria-label="2027년 11월 13일 토요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-11-14" aria-label="2027년 11월 14일 일요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-15" aria-label="2027년 11월 15일 월요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-16" aria-label="2027년 11월 16일 화요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-17" aria-label="2027년 11월 17일 수요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-18" aria-label="2027년 11월 18일 목요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-19" aria-label="2027년 11월 19일 금요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-11-20" aria-label="2027년 11월 20일 토요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-11-21" aria-label="2027년 11월 21일 일요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-22" aria-label="2027년 11월 22일 월요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-23" aria-label="2027년 11월 23일 화요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-24" aria-label="2027년 11월 24일 수요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-25" aria-label="2027년 11월 25일 목요일"><span class="day-num">25</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-26" aria-label="2027년 11월 26일 금요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-11-27" aria-label="2027년 11월 27일 토요일"><span class="day-num">27</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-11-28" aria-label="2027년 11월 28일 일요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-29" aria-label="2027년 11월 29일 월요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-11-30" aria-label="2027년 11월 30일 화요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+        <section class="month card" id="month-12" data-month="12" aria-label="2027년 12월 달력">
+          <div class="month-head"><h3>12월</h3><span class="month-sub">31일</span></div>
+          <div class="weekdays" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+          <div class="days">
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <span class="day-pad" aria-hidden="true"></span>
+            <button class="day" type="button" data-date="2027-12-01" aria-label="2027년 12월 1일 수요일"><span class="day-num">1</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-02" aria-label="2027년 12월 2일 목요일"><span class="day-num">2</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-03" aria-label="2027년 12월 3일 금요일"><span class="day-num">3</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-12-04" aria-label="2027년 12월 4일 토요일"><span class="day-num">4</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-12-05" aria-label="2027년 12월 5일 일요일"><span class="day-num">5</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-06" aria-label="2027년 12월 6일 월요일"><span class="day-num">6</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-07" aria-label="2027년 12월 7일 화요일"><span class="day-num">7</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-08" aria-label="2027년 12월 8일 수요일"><span class="day-num">8</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-09" aria-label="2027년 12월 9일 목요일"><span class="day-num">9</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-10" aria-label="2027년 12월 10일 금요일"><span class="day-num">10</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-12-11" aria-label="2027년 12월 11일 토요일"><span class="day-num">11</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-12-12" aria-label="2027년 12월 12일 일요일"><span class="day-num">12</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-13" aria-label="2027년 12월 13일 월요일"><span class="day-num">13</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-14" aria-label="2027년 12월 14일 화요일"><span class="day-num">14</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-15" aria-label="2027년 12월 15일 수요일"><span class="day-num">15</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-16" aria-label="2027년 12월 16일 목요일"><span class="day-num">16</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-17" aria-label="2027년 12월 17일 금요일"><span class="day-num">17</span><span class="day-events"></span></button>
+            <button class="day sat" type="button" data-date="2027-12-18" aria-label="2027년 12월 18일 토요일"><span class="day-num">18</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-12-19" aria-label="2027년 12월 19일 일요일"><span class="day-num">19</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-20" aria-label="2027년 12월 20일 월요일"><span class="day-num">20</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-21" aria-label="2027년 12월 21일 화요일"><span class="day-num">21</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-22" aria-label="2027년 12월 22일 수요일"><span class="day-num">22</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-23" aria-label="2027년 12월 23일 목요일"><span class="day-num">23</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-24" aria-label="2027년 12월 24일 금요일"><span class="day-num">24</span><span class="day-events"></span></button>
+            <button class="day sat holiday" type="button" data-date="2027-12-25" aria-label="2027년 12월 25일 토요일, 성탄절"><span class="day-num">25</span><span class="day-holiday">성탄절</span><span class="day-events"></span></button>
+            <button class="day sun" type="button" data-date="2027-12-26" aria-label="2027년 12월 26일 일요일"><span class="day-num">26</span><span class="day-events"></span></button>
+            <button class="day holiday" type="button" data-date="2027-12-27" aria-label="2027년 12월 27일 월요일, 대체공휴일(성탄절)"><span class="day-num">27</span><span class="day-holiday">대체공휴일(성탄절)</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-28" aria-label="2027년 12월 28일 화요일"><span class="day-num">28</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-29" aria-label="2027년 12월 29일 수요일"><span class="day-num">29</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-30" aria-label="2027년 12월 30일 목요일"><span class="day-num">30</span><span class="day-events"></span></button>
+            <button class="day" type="button" data-date="2027-12-31" aria-label="2027년 12월 31일 금요일"><span class="day-num">31</span><span class="day-events"></span></button>
+            <span class="day-pad" aria-hidden="true"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2027 공휴일 목록 -->
+  <section class="card holidays-card" aria-labelledby="hol-title">
+    <h2 id="hol-title">2027년 공휴일·대체공휴일 24일</h2>
+    <p>「관공서의 공휴일에 관한 규정」 기준 · 대체공휴일 7일 포함 · 임시공휴일은 정부가 지정하면 따로 생겨요.</p>
+    <div class="hol-grid">
+      <div class="hol-item"><span class="hol-date">1.1 (금)</span><span class="hol-name">신정</span></div>
+      <div class="hol-item"><span class="hol-date">2.6 (토)</span><span class="hol-name">설 연휴</span></div>
+      <div class="hol-item"><span class="hol-date">2.7 (일)</span><span class="hol-name">설날</span></div>
+      <div class="hol-item"><span class="hol-date">2.8 (월)</span><span class="hol-name">설 연휴</span></div>
+      <div class="hol-item alt"><span class="hol-date">2.9 (화)</span><span class="hol-name">대체공휴일(설날)</span></div>
+      <div class="hol-item"><span class="hol-date">3.1 (월)</span><span class="hol-name">삼일절</span></div>
+      <div class="hol-item"><span class="hol-date">5.1 (토)</span><span class="hol-name">노동절</span></div>
+      <div class="hol-item alt"><span class="hol-date">5.3 (월)</span><span class="hol-name">대체공휴일(노동절)</span></div>
+      <div class="hol-item"><span class="hol-date">5.5 (수)</span><span class="hol-name">어린이날</span></div>
+      <div class="hol-item"><span class="hol-date">5.13 (목)</span><span class="hol-name">부처님오신날</span></div>
+      <div class="hol-item"><span class="hol-date">6.6 (일)</span><span class="hol-name">현충일</span></div>
+      <div class="hol-item"><span class="hol-date">7.17 (토)</span><span class="hol-name">제헌절</span></div>
+      <div class="hol-item alt"><span class="hol-date">7.19 (월)</span><span class="hol-name">대체공휴일(제헌절)</span></div>
+      <div class="hol-item"><span class="hol-date">8.15 (일)</span><span class="hol-name">광복절</span></div>
+      <div class="hol-item alt"><span class="hol-date">8.16 (월)</span><span class="hol-name">대체공휴일(광복절)</span></div>
+      <div class="hol-item"><span class="hol-date">9.14 (화)</span><span class="hol-name">추석 연휴</span></div>
+      <div class="hol-item"><span class="hol-date">9.15 (수)</span><span class="hol-name">추석</span></div>
+      <div class="hol-item"><span class="hol-date">9.16 (목)</span><span class="hol-name">추석 연휴</span></div>
+      <div class="hol-item"><span class="hol-date">10.3 (일)</span><span class="hol-name">개천절</span></div>
+      <div class="hol-item alt"><span class="hol-date">10.4 (월)</span><span class="hol-name">대체공휴일(개천절)</span></div>
+      <div class="hol-item"><span class="hol-date">10.9 (토)</span><span class="hol-name">한글날</span></div>
+      <div class="hol-item alt"><span class="hol-date">10.11 (월)</span><span class="hol-name">대체공휴일(한글날)</span></div>
+      <div class="hol-item"><span class="hol-date">12.25 (토)</span><span class="hol-name">성탄절</span></div>
+      <div class="hol-item alt"><span class="hol-date">12.27 (월)</span><span class="hol-name">대체공휴일(성탄절)</span></div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">자주 묻는 질문</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary><span><span class="q-mark">Q</span>2027년 공휴일과 대체공휴일은 어떻게 정해졌나요?</span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+        <div class="faq-a">
+          <p>2027년 공휴일은 주말과 겹친 날을 포함해 모두 24일이에요. 2026년부터 노동절(5월 1일)과 제헌절(7월 17일)이 공휴일이 됐고, 토요일·일요일과 겹치면 다음 첫 평일이 대체공휴일이 돼요.</p>
+          <div class="ex">2027년 대체공휴일 7일: 2월 9일(화, 설날) · 5월 3일(월, 노동절) · 7월 19일(월, 제헌절) · 8월 16일(월, 광복절) · 10월 4일(월, 개천절) · 10월 11일(월, 한글날) · 12월 27일(월, 성탄절)</div>
+          <p>1월 1일과 현충일(6월 6일, 일요일)은 주말과 겹쳐도 대체공휴일이 생기지 않아요. 설·추석 연휴는 일요일과 겹칠 때만 대체공휴일이 생겨요.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span><span class="q-mark">Q</span>일정은 어떻게 추가하고 완료 처리하나요?</span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+        <div class="faq-a">
+          <p>달력에서 날짜를 누르면 그 날의 일정을 보고 추가할 수 있는 창이 열려요. 제목, 카테고리(개인·가족·업무·건강·기념일·여행·기타), 시간, 메모를 넣고 <b>일정 추가</b>를 누르면 달력 칸에 색깔 칩으로 표시돼요.</p>
+          <p>일정 왼쪽 체크박스를 누르면 완료 처리되고, 오른쪽 <b>✕</b>로 삭제할 수 있어요. 상단 검색창과 카테고리 필터로 원하는 일정만 골라 볼 수 있어요.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span><span class="q-mark">Q</span>임시공휴일이 지정되면 어떻게 하나요?</span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+        <div class="faq-a">
+          <p>임시공휴일은 정부가 국무회의를 거쳐 그때그때 지정하므로 지금 미리 달력에 넣을 수 없어요. 지정되면 해당 날짜를 눌러 일정으로 추가해 두면 놓치지 않아요.</p>
+          <p>이 달력은 2027년 1~12월 기준이며, 공휴일 정보는 한국천문연구원 월력요항과 「관공서의 공휴일에 관한 규정」을 바탕으로 정리했어요.</p>
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary><span><span class="q-mark">Q</span>입력한 일정은 어디에 저장되나요?</span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+        <div class="faq-a">
+          <p>일정은 서버가 아니라 <b>지금 쓰는 브라우저의 저장소(localStorage)</b>에만 보관돼요. 로그인도 없고 어디로도 전송되지 않아요.</p>
+          <p>브라우저 방문 기록·사이트 데이터를 지우거나 다른 기기·다른 브라우저에서 열면 일정이 보이지 않아요. 처음 열면 기능을 둘러볼 수 있는 일반 예시 일정이 들어 있고, <b>전체 비우기</b>로 지울 수 있어요.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <p class="disclaimer">이 페이지는 무료 맛보기 달력이에요. 공휴일 정보는 참고용이며, 실제 휴무·근무 일정은 소속 기관·회사의 규정을 확인해 주세요.</p>
+
+  <!-- 크몽 안내 -->
+  <section class="kmong-card" aria-label="크몽 엑셀 전체버전 안내">
+    <div class="kmong-main">
+      <span class="kmong-badge">판매 준비 중 (크몽 등록 완료)</span>
+      <h2>엑셀 전체버전 · 2027년 공휴일 다 들어간 달력 일정관리</h2>
+      <p>지금 보고 있는 웹 달력은 무료 맛보기예요. 크몽에서 판매하는 엑셀 전체버전에는 <b>시트 17개</b>, 월별 할 일 체크리스트와 완료율 자동 계산, A4 한 장 인쇄용 달력이 들어 있어요.</p>
+      <p class="kmong-note">승인 후 이 자리에 해당 엑셀 전체버전 링크가 열려요.</p>
+      <div class="kmong-actions">
+        <a class="btn btn-primary" href="https://kmong.com/gig/943428" target="_blank" rel="noopener">크몽에서 판매 중인 대표 상품 보기</a>
+        <a class="btn" href="https://kmong.com/@%EB%93%AC%EC%A7%81%ED%95%9C%EB%AA%A8%ED%97%98%EC%9E%901015" target="_blank" rel="noopener">크몽 전문가 페이지</a>
+      </div>
+    </div>
+    <div class="kmong-side">
+      <div class="k-label">크몽 엑셀 템플릿</div>
+      <div class="k-price">9,000원</div>
+      <ul>
+        <li>2027년 12개월 달력 + 공휴일 24일</li>
+        <li>할 일 체크리스트 · 완료율 자동 계산</li>
+        <li>결제 즉시 파일 자동 발송</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span class="footer-brand"><span class="brand-mark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15.5" rx="3.2" stroke="#fff" stroke-width="2.4"/><path d="M3.5 9.8h17" stroke="#fff" stroke-width="2.4"/></svg></span>2027 달력 일정관리</span>
+    <span>무료 맛보기 · 입력한 일정은 서버로 전송되지 않고 이 브라우저에만 저장돼요.</span>
+  </div>
+</footer>
+
+<!-- 날짜 모달 -->
+<dialog class="day-modal" id="day-modal" aria-labelledby="dm-title">
+  <div class="dm-wrap">
+    <div class="dm-head">
+      <div>
+        <h2 id="dm-title">날짜</h2>
+        <div class="dm-sub" id="dm-sub"></div>
+        <div id="dm-hol-wrap"></div>
+      </div>
+      <button class="dm-close" type="button" id="dm-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="dm-body">
+      <div class="dm-list-head"><span>이 날의 일정</span><span id="dm-count">0건</span></div>
+      <div id="dm-events"></div>
+      <form class="dm-form" id="dm-form" novalidate>
+        <label class="dm-label" for="dm-input-title">일정 추가</label>
+        <input id="dm-input-title" type="text" maxlength="40" placeholder="예: 가족 모임, 정기 건강검진" autocomplete="off">
+        <div class="dm-cats" id="dm-cats" role="group" aria-label="카테고리"></div>
+        <div class="dm-row">
+          <input id="dm-time" type="time" aria-label="시간 (선택)">
+          <input id="dm-memo" type="text" maxlength="60" placeholder="메모 (선택)" aria-label="메모 (선택)">
+        </div>
+        <div class="dm-msg" id="dm-msg" role="status"></div>
+        <button class="btn btn-primary" type="submit">일정 추가</button>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+
+  var HOLIDAYS = [{"date": "2027-01-01", "name": "신정", "type": "공휴일"}, {"date": "2027-02-06", "name": "설 연휴", "type": "공휴일"}, {"date": "2027-02-07", "name": "설날", "type": "공휴일"}, {"date": "2027-02-08", "name": "설 연휴", "type": "공휴일"}, {"date": "2027-02-09", "name": "대체공휴일(설날)", "type": "대체공휴일"}, {"date": "2027-03-01", "name": "삼일절", "type": "공휴일"}, {"date": "2027-05-01", "name": "노동절", "type": "공휴일"}, {"date": "2027-05-03", "name": "대체공휴일(노동절)", "type": "대체공휴일"}, {"date": "2027-05-05", "name": "어린이날", "type": "공휴일"}, {"date": "2027-05-13", "name": "부처님오신날", "type": "공휴일"}, {"date": "2027-06-06", "name": "현충일", "type": "공휴일"}, {"date": "2027-07-17", "name": "제헌절", "type": "공휴일"}, {"date": "2027-07-19", "name": "대체공휴일(제헌절)", "type": "대체공휴일"}, {"date": "2027-08-15", "name": "광복절", "type": "공휴일"}, {"date": "2027-08-16", "name": "대체공휴일(광복절)", "type": "대체공휴일"}, {"date": "2027-09-14", "name": "추석 연휴", "type": "공휴일"}, {"date": "2027-09-15", "name": "추석", "type": "공휴일"}, {"date": "2027-09-16", "name": "추석 연휴", "type": "공휴일"}, {"date": "2027-10-03", "name": "개천절", "type": "공휴일"}, {"date": "2027-10-04", "name": "대체공휴일(개천절)", "type": "대체공휴일"}, {"date": "2027-10-09", "name": "한글날", "type": "공휴일"}, {"date": "2027-10-11", "name": "대체공휴일(한글날)", "type": "대체공휴일"}, {"date": "2027-12-25", "name": "성탄절", "type": "공휴일"}, {"date": "2027-12-27", "name": "대체공휴일(성탄절)", "type": "대체공휴일"}];
+  var HOL_MAP = {};
+  HOLIDAYS.forEach(function(h){ HOL_MAP[h.date] = h; });
+
+  var CATS = [
+    { key: 'personal', label: '개인' },
+    { key: 'family', label: '가족' },
+    { key: 'work', label: '업무' },
+    { key: 'health', label: '건강' },
+    { key: 'anniv', label: '기념일' },
+    { key: 'travel', label: '여행' },
+    { key: 'etc', label: '기타' }
+  ];
+  var CAT_LABEL = {};
+  CATS.forEach(function(c){ CAT_LABEL[c.key] = c.label; });
+  function catLabel(key){ return CAT_LABEL[key] || '기타'; }
+  function catKey(key){ return CAT_LABEL[key] ? key : 'etc'; }
+
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  function parseISO(s){
+    var p = String(s).split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function toISO(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayISO(){ return toISO(new Date()); }
+  function dowOf(iso){ return DOW[parseISO(iso).getDay()]; }
+  function fmtDateLong(iso){
+    var d = parseISO(iso);
+    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')';
+  }
+  function fmtDateShort(iso){
+    var d = parseISO(iso);
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + DOW[d.getDay()] + ')';
+  }
+
+  /* ============================================================
+     상태 · 저장소
+  ============================================================ */
+  var STORE_KEY = 'calendar-2027-events-v1';
+  var state = { events: [], cat: 'all', query: '', openDate: null, formCat: 'personal' };
+
+  var SAMPLE_EVENTS = [
+    { date: '2027-01-01', title: '새해 목표 정리', cat: 'personal', time: '10:00', memo: '올해 목표 3가지 적어 두기', done: false },
+    { date: '2027-01-11', title: '연말정산 서류 확인', cat: 'work', time: '', memo: '', done: false },
+    { date: '2027-01-20', title: '독서 목록 10권 고르기', cat: 'personal', time: '', memo: '', done: true },
+    { date: '2027-01-25', title: '정기 건강검진 예약', cat: 'health', time: '09:30', memo: '', done: false },
+    { date: '2027-02-08', title: '설날 가족 모임', cat: 'family', time: '12:00', memo: '', done: false },
+    { date: '2027-03-02', title: '1분기 가계부 점검', cat: 'personal', time: '', memo: '', done: false },
+    { date: '2027-04-10', title: '봄맞이 대청소', cat: 'family', time: '', memo: '', done: false },
+    { date: '2027-05-05', title: '어린이날 나들이', cat: 'family', time: '10:30', memo: '', done: false },
+    { date: '2027-06-10', title: '여름 휴가 숙소 알아보기', cat: 'travel', time: '', memo: '', done: false },
+    { date: '2027-08-16', title: '독서 모임 책 고르기', cat: 'personal', time: '19:00', memo: '', done: false },
+    { date: '2027-09-15', title: '추석 가족 모임', cat: 'family', time: '11:00', memo: '', done: false },
+    { date: '2027-10-09', title: '가을 등산', cat: 'health', time: '07:00', memo: '물 2L 챙기기', done: false },
+    { date: '2027-11-11', title: '연말 선물 목록 정리', cat: 'personal', time: '', memo: '', done: false },
+    { date: '2027-12-25', title: '크리스마스 가족 식사', cat: 'anniv', time: '18:00', memo: '', done: false }
+  ];
+
+  function loadEvents(){
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw === null) {
+        return SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, time: e.time, memo: e.memo, done: !!e.done }; });
+      }
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(e){ return e && typeof e.date === 'string' && typeof e.title === 'string'; }).map(function(e, i){
+        return { id: e.id || ('e' + i), date: e.date, title: e.title, cat: catKey(e.cat), time: e.time || '', memo: e.memo || '', done: !!e.done };
+      });
+    } catch (err) {
+      return SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, time: e.time, memo: e.memo, done: !!e.done }; });
+    }
+  }
+  function persist(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.events)); } catch (err) {}
+  }
+
+  function eventsOn(date){
+    return state.events.filter(function(e){ return e.date === date; })
+      .sort(function(a, b){ return (a.time || '99:99').localeCompare(b.time || '99:99'); });
+  }
+  function visibleEvents(){
+    var q = state.query.trim().toLowerCase();
+    return state.events.filter(function(e){
+      if (state.cat !== 'all' && e.cat !== state.cat) return false;
+      if (q) {
+        var hay = (e.title + ' ' + (e.memo || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  /* ============================================================
+     달력 칸 렌더
+  ============================================================ */
+  function renderCalendar(){
+    var cells = document.querySelectorAll('.day[data-date]');
+    var q = state.query.trim().toLowerCase();
+    var today = todayISO();
+    Array.prototype.forEach.call(cells, function(cell){
+      var date = cell.getAttribute('data-date');
+      var evs = eventsOn(date).filter(function(e){
+        if (state.cat !== 'all' && e.cat !== state.cat) return false;
+        if (q) return (e.title + ' ' + (e.memo || '')).toLowerCase().indexOf(q) !== -1;
+        return true;
+      });
+      var box = cell.querySelector('.day-events');
+      if (!evs.length) {
+        box.innerHTML = '';
+        cell.classList.remove('is-hit');
+        cell.removeAttribute('title');
+        return;
+      }
+      var chips = evs.slice(0, 2).map(function(e){
+        return '<span class="ev-chip cat-' + e.cat + (e.done ? ' is-done' : '') + '">' + esc(e.title) + '</span>';
+      }).join('');
+      var more = evs.length > 2 ? '<span class="ev-more">+' + (evs.length - 2) + '개</span>' : '';
+      box.innerHTML = chips + more;
+      cell.classList.toggle('is-hit', !!q);
+      cell.classList.toggle('has-ev', true);
+      cell.setAttribute('title', evs.map(function(e){ return e.title + (e.done ? ' (완료)' : ''); }).join(', '));
+    });
+  }
+
+  /* ============================================================
+     현황 · 다가오는 일정 · 검색 결과
+  ============================================================ */
+  function renderStats(){
+    var evs = visibleEvents();
+    var total = evs.length;
+    var done = evs.filter(function(e){ return e.done; }).length;
+    var todo = total - done;
+    var rate = total ? Math.round(done / total * 100) : 0;
+    $('stat-total').textContent = total + '건';
+    $('stat-done').textContent = done + '건';
+    $('stat-todo').textContent = todo + '건';
+    $('stat-rate').textContent = rate + '%';
+    $('prog-fill').style.width = rate + '%';
+    $('prog-track').setAttribute('aria-valuenow', String(rate));
+  }
+
+  function renderUpcoming(){
+    var box = $('upcoming-list');
+    var today = todayISO();
+    var list = visibleEvents().filter(function(e){ return e.date >= today; })
+      .sort(function(a, b){ return (a.date + ' ' + (a.time || '99:99')).localeCompare(b.date + ' ' + (b.time || '99:99')); });
+    if (!list.length) {
+      box.innerHTML = '<div class="empty-note">오늘 이후에 예정된 일정이 없어요.<br>달력에서 날짜를 눌러 일정을 추가해 보세요.</div>';
+      return;
+    }
+    var todayMid = parseISO(today).getTime();
+    box.innerHTML = list.slice(0, 6).map(function(e){
+      var diff = Math.round((parseISO(e.date).getTime() - todayMid) / 86400000);
+      var dday = diff === 0 ? 'D-DAY' : (diff > 0 ? 'D-' + diff : '지남');
+      var dcls = diff <= 7 ? ' soon' : '';
+      var cat = catKey(e.cat);
+      return '<button class="up-item' + (e.done ? ' is-done' : '') + '" type="button" data-date="' + e.date + '">' +
+        '<span class="up-title cat-' + cat + '"><i class="up-dot"></i><span>' + esc(e.title) + '</span></span>' +
+        '<span class="up-dday' + dcls + '">' + dday + '</span>' +
+        '<span class="up-date">' + fmtDateShort(e.date) + (e.time ? ' · ' + esc(e.time) : '') + '</span>' +
+      '</button>';
+    }).join('');
+  }
+
+  function renderSearch(){
+    var q = state.query.trim();
+    var card = $('search-card');
+    if (!q) { card.hidden = true; return; }
+    card.hidden = false;
+    var list = visibleEvents().filter(function(e){
+      return (e.title + ' ' + (e.memo || '')).toLowerCase().indexOf(q.toLowerCase()) !== -1;
+    }).sort(function(a, b){ return a.date.localeCompare(b.date); });
+    $('search-count').textContent = list.length + '건';
+    if (!list.length) {
+      $('search-list').innerHTML = '<div class="empty-note">“' + esc(q) + '”와 일치하는 일정이 없어요.</div>';
+      return;
+    }
+    $('search-list').innerHTML = '<div class="up-list">' + list.slice(0, 10).map(function(e){
+      var cat = catKey(e.cat);
+      return '<button class="up-item' + (e.done ? ' is-done' : '') + '" type="button" data-date="' + e.date + '">' +
+        '<span class="up-title cat-' + cat + '"><i class="up-dot"></i><span>' + esc(e.title) + '</span></span>' +
+        '<span class="up-dday">' + esc(catLabel(cat)) + '</span>' +
+        '<span class="up-date">' + fmtDateShort(e.date) + (e.time ? ' · ' + esc(e.time) : '') + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+  function renderAll(){
+    renderCalendar();
+    renderStats();
+    renderUpcoming();
+    renderSearch();
+    if (state.openDate) renderModalEvents();
+  }
+
+  /* ============================================================
+     날짜 모달
+  ============================================================ */
+  function buildCatButtons(){
+    $('dm-cats').innerHTML = CATS.map(function(c){
+      return '<button class="dm-cat cat-' + c.key + (c.key === state.formCat ? ' is-active' : '') + '" type="button" data-cat="' + c.key + '">' + c.label + '</button>';
+    }).join('');
+  }
+  function setFormCat(key){
+    state.formCat = catKey(key);
+    Array.prototype.forEach.call($('dm-cats').querySelectorAll('.dm-cat'), function(b){
+      b.classList.toggle('is-active', b.getAttribute('data-cat') === state.formCat);
+    });
+  }
+
+  function renderModalEvents(){
+    var date = state.openDate;
+    var evs = eventsOn(date);
+    $('dm-count').textContent = evs.length + '건';
+    if (!evs.length) {
+      $('dm-events').innerHTML = '<div class="dm-empty">이 날에는 아직 일정이 없어요.<br>아래에서 첫 일정을 추가해 보세요.</div>';
+      return;
+    }
+    $('dm-events').innerHTML = evs.map(function(e){
+      var cat = catKey(e.cat);
+      var meta = '<span class="dm-cat-chip cat-' + cat + '">' + catLabel(cat) + '</span>';
+      if (e.time) meta += '<span>' + esc(e.time) + '</span>';
+      if (e.memo) meta += '<span>' + esc(e.memo) + '</span>';
+      return '<div class="dm-item' + (e.done ? ' is-done' : '') + '">' +
+        '<button class="dm-check' + (e.done ? ' is-checked' : '') + '" type="button" role="checkbox" aria-checked="' + (e.done ? 'true' : 'false') + '" aria-label="' + esc(e.title) + ' 완료 체크" data-act="toggle" data-id="' + esc(e.id) + '">✓</button>' +
+        '<div class="dm-item-body"><div class="dm-title">' + esc(e.title) + '</div><div class="dm-meta">' + meta + '</div></div>' +
+        '<button class="dm-del" type="button" data-act="del" data-id="' + esc(e.id) + '" aria-label="' + esc(e.title) + ' 삭제">✕</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function openDay(date){
+    if (!date || date.indexOf('2027-') !== 0) return;
+    state.openDate = date;
+    $('dm-title').textContent = fmtDateLong(date);
+    $('dm-sub').textContent = '2027년 ' + (parseInt(date.slice(5, 7), 10)) + '월 · ' + dowOf(date) + '요일';
+    var hol = HOL_MAP[date];
+    $('dm-hol-wrap').innerHTML = hol ? '<span class="dm-hol">' + esc(hol.name) + (hol.type === '대체공휴일' ? '' : ' · 공휴일') + '</span>' : '';
+    $('dm-msg').textContent = '';
+    setFormCat(state.formCat);
+    renderModalEvents();
+    var dlg = $('day-modal');
+    if (typeof dlg.showModal === 'function') {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute('open', '');
+    }
+  }
+  function closeDay(){
+    var dlg = $('day-modal');
+    if (dlg.open) {
+      if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    }
+  }
+
+  /* ============================================================
+     이벤트 연결
+  ============================================================ */
+  document.addEventListener('click', function(e){
+    var day = e.target.closest('.day[data-date]');
+    if (day) { openDay(day.getAttribute('data-date')); return; }
+    var up = e.target.closest('.up-item[data-date]');
+    if (up) { openDay(up.getAttribute('data-date')); return; }
+  });
+
+  $('dm-close').addEventListener('click', closeDay);
+  $('day-modal').addEventListener('click', function(e){
+    // backdrop 클릭으로 닫기
+    if (e.target === $('day-modal')) closeDay();
+  });
+  $('day-modal').addEventListener('cancel', function(){ state.openDate = null; });
+
+  $('dm-cats').addEventListener('click', function(e){
+    var btn = e.target.closest('.dm-cat'); if (!btn) return;
+    setFormCat(btn.getAttribute('data-cat'));
+  });
+
+  $('dm-events').addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-act]'); if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var act = btn.getAttribute('data-act');
+    var idx = -1;
+    for (var i = 0; i < state.events.length; i++) { if (state.events[i].id === id) { idx = i; break; } }
+    if (idx < 0) return;
+    if (act === 'toggle') {
+      state.events[idx].done = !state.events[idx].done;
+    } else if (act === 'del') {
+      state.events.splice(idx, 1);
+    }
+    persist();
+    renderAll();
+  });
+
+  $('dm-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    var title = $('dm-input-title').value.trim();
+    if (!title) { $('dm-msg').textContent = '일정 제목을 입력해 주세요.'; $('dm-input-title').focus(); return; }
+    $('dm-msg').textContent = '';
+    var ev = {
+      id: 'e' + Date.now() + Math.floor(Math.random() * 1000),
+      date: state.openDate,
+      title: title,
+      cat: catKey(state.formCat),
+      time: $('dm-time').value || '',
+      memo: $('dm-memo').value.trim(),
+      done: false
+    };
+    state.events.push(ev);
+    persist();
+    $('dm-input-title').value = '';
+    $('dm-time').value = '';
+    $('dm-memo').value = '';
+    renderAll();
+    $('dm-input-title').focus();
+  });
+
+  $('search-input').addEventListener('input', function(){
+    state.query = $('search-input').value;
+    renderAll();
+  });
+
+  $('cat-filter').addEventListener('click', function(e){
+    var btn = e.target.closest('.fchip'); if (!btn) return;
+    state.cat = btn.getAttribute('data-cat');
+    Array.prototype.forEach.call($('cat-filter').querySelectorAll('.fchip'), function(b){
+      b.classList.toggle('is-active', b === btn);
+    });
+    renderAll();
+  });
+
+  $('ev-sample').addEventListener('click', function(){
+    state.events = SAMPLE_EVENTS.map(function(e, i){ return { id: 's' + i, date: e.date, title: e.title, cat: e.cat, time: e.time, memo: e.memo, done: !!e.done }; });
+    persist();
+    renderAll();
+  });
+  $('ev-clear').addEventListener('click', function(){
+    state.events = [];
+    persist();
+    renderAll();
+  });
+
+  $('month-nav').addEventListener('click', function(e){
+    var btn = e.target.closest('.m-pill'); if (!btn) return;
+    var m = btn.getAttribute('data-month');
+    var sec = document.getElementById('month-' + m);
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ============================================================
+     초기화
+  ============================================================ */
+  function init(){
+    var now = new Date();
+    var nowMonth = now.getFullYear() === 2027 ? (now.getMonth() + 1) : 0;
+    if (nowMonth) {
+      var pill = $('month-nav').querySelector('.m-pill[data-month="' + nowMonth + '"]');
+      if (pill) pill.classList.add('is-now');
+    }
+    var today = todayISO();
+    var todayCell = document.querySelector('.day[data-date="' + today + '"]');
+    if (todayCell) todayCell.classList.add('today');
+
+    state.events = loadEvents();
+    buildCatButtons();
+    renderAll();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // (검수용) 내부 상태 노출
+  window.__calendar2027 = {
+    getEvents: function(){ return state.events.slice(); },
+    getHolidays: function(){ return HOLIDAYS.slice(); },
+    openDay: openDay
+  };
+})();
+</script>
+</body>
+</html>

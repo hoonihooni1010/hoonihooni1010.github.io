@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hoonihooni1010.github.io/calendar-2027/sitemap.xml

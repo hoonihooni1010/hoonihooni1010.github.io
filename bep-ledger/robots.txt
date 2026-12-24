@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hoonihooni1010.github.io/bep-ledger/sitemap.xml
