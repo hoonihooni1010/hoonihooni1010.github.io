@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://hoonihooni1010.github.io/mortgage-calc/sitemap.xml
+Sitemap: https://hoonihooni1010.github.io/budget-2027-en/sitemap.xml
